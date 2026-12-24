@@ -1,0 +1,40 @@
+# Avisos de GH PLUS — llama a la función «avisos-programados» de la app. By Neogest Lab
+# Sin claves: GitHub firma un token temporal (OIDC) y la app solo acepta este flujo de este repositorio.
+# Los registros de un repositorio público los ve cualquiera: solo se muestran el código y recuentos.
+name: Avisos Casa al Día
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: avisos-ghplus
+  cancel-in-progress: false
+
+jobs:
+  avisos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Pedir el token y llamar a la app
+        env:
+          AUDIENCIA: ghplus-avisos
+          URL: https://gestion-hogar-c9185d78.base44.app/functions/avisos-programados
+        run: |
+          set -euo pipefail
+          TOKEN=$(curl -sSf --max-time 30 --retry 3 -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCIA" | jq -er .value)
+          echo "::add-mask::$TOKEN"
+          # Sin reintentos: repetir una llamada a medias podría duplicar avisos
+          CODIGO=$(curl -sS --max-time 280 -o respuesta.json -w '%{http_code}' -X POST "$URL" \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{}') || CODIGO=000
+          echo "HTTP $CODIGO"
+          jq -c '{ok, omitido, avisos, enviados, errores: ((.errores // []) | length)}' respuesta.json 2>/dev/null || true
+          case "$CODIGO" in
+            2??) ;;
+            *) echo "::error::La app no respondió 2xx (HTTP $CODIGO)"; exit 1 ;;
+          esac

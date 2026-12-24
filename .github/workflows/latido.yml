@@ -1,0 +1,33 @@
+# Latido — evita que GitHub apague los avisos programados. By Neogest Lab
+# En un repositorio público, GitHub desactiva los flujos programados tras 60 días sin actividad.
+# Este flujo deja una marca de fecha dos veces al mes para que el repositorio siga activo.
+# No pide identidad OIDC: las apps no aceptan llamadas de este flujo.
+name: Latido
+
+on:
+  schedule:
+    - cron: '17 6 1,15 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: latido
+  cancel-in-progress: false
+
+jobs:
+  latido:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dejar la marca de fecha
+        run: |
+          set -euo pipefail
+          date -u +'%Y-%m-%dT%H:%MZ' > latido.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add latido.txt
+          git commit -m "Latido $(cat latido.txt)" || exit 0
+          git push
