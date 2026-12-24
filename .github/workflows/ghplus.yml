@@ -5,7 +5,7 @@ name: Avisos Casa al Día
 
 on:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '7,22,37,52 * * * *'   # cuatro veces por hora, fuera del minuto 0; la app solo envía un resumen al día (entre las 08:00 y las 08:59)
   workflow_dispatch:
 
 permissions:

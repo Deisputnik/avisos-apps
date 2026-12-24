@@ -3,7 +3,7 @@
 Reloj gratuito que llama a las funciones de avisos de las apps:
 
 - `medicator.yml`: Pastillero al Día (antes MEDICATOR), cada 5 minutos.
-- `ghplus.yml`: Casa al Día (antes GH PLUS), cada hora en punto (la app solo envía el resumen entre las 08:00 y las 08:59, hora de Madrid).
+- `ghplus.yml`: Casa al Día (antes GH PLUS), cuatro veces por hora (la app solo envía un resumen al día, entre las 08:00 y las 08:59, hora de Madrid).
 
 No hay claves guardadas: GitHub firma un token temporal (OIDC) y cada app acepta únicamente su flujo, en la rama `main` de este repositorio. No cambies el nombre del repositorio, de la rama ni de los archivos.
 
